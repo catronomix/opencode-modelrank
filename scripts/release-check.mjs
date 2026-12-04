@@ -26,7 +26,7 @@ import { execFileSync, execSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { builtinModules } from "node:module"
-import { dirname, extname, join, resolve } from "node:path"
+import { basename, dirname, extname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -246,7 +246,10 @@ function installTarball(dir, file) {
       if (/ERESOLVE|unable to resolve dependency tree/.test(output)) {
         return { code: 1, reason: `ERESOLVE: ${firstLine(output, /(peer|Found|Could not resolve)/)}`, npm: attempt.npm }
       }
-      if (attempt.npm === "10" && /(ENOTFOUND|EAI_AGAIN|ETIMEDOUT|network|404 Not Found|EACCES)/i.test(output)) {
+      if (
+        attempt.npm === "10" &&
+        /(ENOTFOUND|EAI_AGAIN|ETIMEDOUT|network|404 Not Found|E404|EACCES|MODULE_NOT_FOUND|ERR_MODULE_NOT_FOUND|Cannot find module)/i.test(output)
+      ) {
         warn(`npm@10 unavailable (${firstLine(output, /error/)}), retrying with the local npm`)
         continue
       }
@@ -305,8 +308,16 @@ function sourceFiles(dir, targets = []) {
 /** Reads one file out of a .tgz without unpacking it (tar -xO). */
 function readTarballFile(file, path) {
   try {
-    return execFileSync("tar", ["-xzOf", file, `package/${path}`], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 })
-  } catch {
+    // A relative filename plus cwd: GNU tar parses an absolute "C:\..." as a remote host.
+    return execFileSync("tar", ["-xzOf", basename(file), `package/${path}`], {
+      cwd: dirname(file),
+      encoding: "utf8",
+      maxBuffer: 8 * 1024 * 1024,
+    })
+  } catch (error) {
+    // An entry that is genuinely absent still reads as empty, but a real tar failure must not hide as one.
+    const stderr = String(error.stderr ?? "").trim()
+    if (stderr) warn(`tar could not read package/${path}: ${stderr.split("\n")[0].slice(0, 200)}`)
     return ""
   }
 }
