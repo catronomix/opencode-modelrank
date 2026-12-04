@@ -145,13 +145,27 @@ let tarball
   else ok("no env files, tests, tsconfigs, logs or node_modules")
 
   const secret = /(npm_[A-Za-z0-9]{36}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/
-  const leaked = files.filter((path) => !path.endsWith(".map") && secret.test(readTarballFile(tarball, path)))
+  const unreadable = []
+  const leaked = files.filter((path) => {
+    if (path.endsWith(".map")) return false
+    const text = readTarballFile(tarball, path)
+    if (text === null) {
+      unreadable.push(path)
+      return false
+    }
+    return secret.test(text)
+  })
   if (leaked.length) fail(`credential-shaped strings in: ${leaked.join(", ")}`)
-  else ok("no credential-shaped strings in shipped files")
+  if (unreadable.length) fail(`cannot scan shipped files for credentials: ${unreadable.join(", ")}`)
+  if (!leaked.length && !unreadable.length) ok("no credential-shaped strings in shipped files")
 
   for (const target of exportTargets(pkg)) {
     if (!files.includes(target)) fail(`export points at ${target}, which is missing from the tarball`)
-    else if (!readTarballFile(tarball, target).trim()) fail(`export ${target} is empty`)
+    else {
+      const text = readTarballFile(tarball, target)
+      if (text === null) fail(`export ${target} cannot be read out of the tarball`)
+      else if (!text.trim()) fail(`export ${target} is empty`)
+    }
   }
   if (!failures.length) ok("every exports target is present and non-empty")
 
@@ -305,7 +319,12 @@ function sourceFiles(dir, targets = []) {
   return out
 }
 
-/** Reads one file out of a .tgz without unpacking it (tar -xO). */
+/**
+ * Reads one file out of a .tgz without unpacking it (tar -xO).
+ * Returns null when tar cannot read the entry, so a file that is listed but
+ * unreadable is not mistaken for an empty one. A path that is genuinely absent
+ * from the archive lands here too, so callers check membership in `files` first.
+ */
 function readTarballFile(file, path) {
   try {
     // A relative filename plus cwd: GNU tar parses an absolute "C:\..." as a remote host.
@@ -315,10 +334,9 @@ function readTarballFile(file, path) {
       maxBuffer: 8 * 1024 * 1024,
     })
   } catch (error) {
-    // An entry that is genuinely absent still reads as empty, but a real tar failure must not hide as one.
     const stderr = String(error.stderr ?? "").trim()
     if (stderr) warn(`tar could not read package/${path}: ${stderr.split("\n")[0].slice(0, 200)}`)
-    return ""
+    return null
   }
 }
 
