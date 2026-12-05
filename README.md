@@ -1,5 +1,10 @@
 # opencode-modelrank
 
+<img width="369" height="573" alt="image" align="right" src="https://github.com/user-attachments/assets/7161453b-709f-41fe-a10c-643509dfeb0a" />
+<img width="543" height="200" alt="image" src="https://github.com/user-attachments/assets/382435c3-faac-4bda-a210-c7905122bcf1" />
+<img width="543" height="198" alt="image" src="https://github.com/user-attachments/assets/fa0ef8fc-6c7c-4731-ae38-836b90e0f1f1" />
+<img width="543" height="206" alt="image" src="https://github.com/user-attachments/assets/e4fa0349-74df-469f-8095-ca6910e6b1d8" />
+
 [![npm](https://img.shields.io/npm/v/@catronomix/opencode-modelrank?cacheSeconds=3600)](https://www.npmjs.com/package/@catronomix/opencode-modelrank)
 [![license](https://img.shields.io/npm/l/@catronomix/opencode-modelrank?cacheSeconds=3600)](LICENSE)
 [![node](https://img.shields.io/node/v/@catronomix/opencode-modelrank?cacheSeconds=3600)](https://nodejs.org)
