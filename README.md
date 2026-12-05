@@ -9,11 +9,22 @@
 [![license](https://img.shields.io/npm/l/@catronomix/opencode-modelrank?cacheSeconds=3600)](LICENSE)
 [![node](https://img.shields.io/node/v/@catronomix/opencode-modelrank?cacheSeconds=3600)](https://nodejs.org)
 
-Zen and Go sell overlapping model catalogs at different prices, and "which one
-should I actually run?" is not obvious from either list. This OpenCode V2 plugin
-puts benchmark score and real cost side by side: a `/modelrank` menu to pick the
-models and the ranking you care about, and a live comparison in the sidebar
-while you work.
+Stop guessing which model to run.
+
+Zen and Go sell overlapping catalogs at different prices, the benchmark tables
+live somewhere else, and the cheapest-looking model is often the one that quietly
+eats your budget during a long agent session. `modelrank` puts the two numbers
+that actually matter — benchmark score and what a representative coding session
+really costs — side by side, and keeps them in view while you work.
+
+One install gives you a `/modelrank` menu to choose the models and the ranking
+you care about, plus a live leaderboard in the sidebar that follows those
+settings. No accounts, no API keys, no config archaeology: it reads OpenCode's
+public catalog and benchmark data, refreshes itself in the background, and
+remembers your choices across restarts.
+
+If you have ever wondered whether the model you just picked is actually the best
+value on the board, this answers it at a glance.
 
 The ranking keeps the rules from the original `ocm` CLI:
 
